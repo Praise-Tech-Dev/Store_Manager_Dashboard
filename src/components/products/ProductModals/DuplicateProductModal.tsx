@@ -16,10 +16,13 @@ export const DuplicateProductModal = ({
 }: DuplicateProductModalProps) => {
   const { mutate: duplicate, isPending } = useDuplicateProduct();
   const deletedIds = useProductStore((state) => state.deletedIds);
+  const lastAssignedProductId = useProductStore(
+    (state) => state.lastAssignedProductId,
+  );
 
   const nextId = useMemo(
-    () => getNextProductId(existingProducts, deletedIds),
-    [existingProducts, deletedIds],
+    () => getNextProductId(existingProducts, deletedIds, lastAssignedProductId),
+    [existingProducts, deletedIds, lastAssignedProductId],
   );
 
   if (!product) return null;
@@ -31,7 +34,7 @@ export const DuplicateProductModal = ({
 
   const handleConfirm = () =>
     // Raw onClose is intentional: isPending is still true when onSuccess fires
-    duplicate({ product, nextId }, { onSuccess: onClose });
+    duplicate({ product, nextId, existingProducts }, { onSuccess: onClose });
 
   return (
     <Modal

@@ -8,22 +8,27 @@ import { toast } from "react-toastify";
 export const useCreateProduct = () => {
   const queryClient = useQueryClient();
   const recordCreation = useProductStore((state) => state.recordCreation);
+  const reserveNextProductId = useProductStore(
+    (state) => state.reserveNextProductId,
+  );
 
   return useMutation({
     networkMode: "always",
     mutationFn: async (payload: CreateProductInput) => {
-      // Pass currently cached products so productService calculates maxId accurately
-      const cached = queryClient
-        .getQueriesData<DashboardProduct[]>({
-          queryKey: PRODUCT_KEYS.lists(),
-        })
-        .flatMap(([, data]) => data ?? []);
+      // Fetch the catalog when creating before the dashboard query has populated its cache.
+      const cached =
+        queryClient.getQueryData<DashboardProduct[]>(PRODUCT_KEYS.all) ??
+        (await queryClient.query<DashboardProduct[]>({
+          queryKey: PRODUCT_KEYS.all,
+          queryFn: productService.fetchAllProducts,
+        }));
       const { userCreatedProducts, deletedIds } = useProductStore.getState();
+      const assignedId = reserveNextProductId(
+        [...cached, ...userCreatedProducts],
+        deletedIds,
+      );
 
-      return await productService.createProduct(payload, [
-        ...cached,
-        ...userCreatedProducts,
-      ], deletedIds);
+      return await productService.createProduct(payload, assignedId);
     },
     onSuccess: (newProduct: DashboardProduct) => {
       // Persist locally to Zustand

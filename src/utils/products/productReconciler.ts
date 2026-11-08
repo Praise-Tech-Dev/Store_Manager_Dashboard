@@ -28,19 +28,22 @@ export const reconcileProducts = (
 ): DashboardProduct[] => {
   const { userCreatedProducts, userEdits, deletedIds } = store;
   const deletedSet = new Set(deletedIds);
+  const seenIds = new Set<number>();
 
-  // Reconcile locally created products (exclude deleted, apply edits if any)
-  const reconciledCreated = userCreatedProducts
-    .filter((p) => !deletedSet.has(p.id))
-    .map((p) => withPublishDefault(applyEdits(p, userEdits[p.id])));
+  const reconcile = (products: DashboardProduct[]) =>
+    products
+      .filter((product) => !deletedSet.has(product.id))
+      .filter((product) => {
+        if (seenIds.has(product.id)) return false;
+        seenIds.add(product.id);
+        return true;
+      })
+      .map((product) =>
+        withPublishDefault(applyEdits(product, userEdits[product.id])),
+      );
 
-  // Reconcile fetched server products (exclude deleted, apply edits if any)
-  const reconciledServer = serverProducts
-    .filter((p) => !deletedSet.has(p.id))
-    .map((p) => withPublishDefault(applyEdits(p, userEdits[p.id])));
-
-  // User-created products prepended to the top of the catalog
-  return [...reconciledCreated, ...reconciledServer];
+  // Locally created products take precedence over a server product with the same ID.
+  return [...reconcile(userCreatedProducts), ...reconcile(serverProducts)];
 };
 
 export const reconcileSingleProduct = (

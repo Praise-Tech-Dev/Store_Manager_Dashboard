@@ -49,10 +49,13 @@ export const AddProductModal = ({
   });
 
   const deletedIds = useProductStore((state) => state.deletedIds);
+  const lastAssignedProductId = useProductStore(
+    (state) => state.lastAssignedProductId,
+  );
 
   const nextId = useMemo(
-      () => getNextProductId(existingProducts, deletedIds),
-      [existingProducts, deletedIds],
+      () => getNextProductId(existingProducts, deletedIds, lastAssignedProductId),
+      [existingProducts, deletedIds, lastAssignedProductId],
     );
 
   const title = useWatch({ control, name: "title" });

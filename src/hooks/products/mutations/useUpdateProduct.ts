@@ -15,9 +15,20 @@ export const useUpdateProduct = () => {
     mutationFn: async ({ id, payload }: UpdateProductParams) => {
       const existingProducts =
         queryClient.getQueryData<DashboardProduct[]>(PRODUCT_KEYS.all) ?? [];
-      const existingProduct = existingProducts.find((p) => p.id === id);
+      const { userCreatedProducts } = useProductStore.getState();
+      const existingProduct =
+        existingProducts.find((product) => product.id === id) ??
+        userCreatedProducts.find((product) => product.id === id);
+      const isUserCreated = userCreatedProducts.some(
+        (product) => product.id === id,
+      );
 
-      return await productService.updateProduct(id, payload, existingProduct);
+      return await productService.updateProduct(
+        id,
+        payload,
+        existingProduct,
+        isUserCreated,
+      );
     },
     onMutate: async ({ id, payload }) => {
       await queryClient.cancelQueries({ queryKey: PRODUCT_KEYS.all });

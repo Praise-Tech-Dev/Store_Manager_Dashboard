@@ -10,24 +10,27 @@ export const useDeleteProduct = () => {
   const recordDeletion = useProductStore((state) => state.recordDeletion);
 
   return useMutation({
-    mutationFn: (product: DashboardProduct) => productService.deleteProduct(product),
+    mutationFn: (product: DashboardProduct) => {
+      const isUserCreated = useProductStore
+        .getState()
+        .userCreatedProducts.some((created) => created.id === product.id);
+      return productService.deleteProduct(product, isUserCreated);
+    },
     onMutate: async (product) => {
-      await queryClient.cancelQueries({ queryKey: PRODUCT_KEYS.lists() });
-      const previousLists = queryClient.getQueriesData<DashboardProduct[]>({
-        queryKey: PRODUCT_KEYS.lists(),
-      });
-      queryClient.setQueriesData<DashboardProduct[]>(
-        { queryKey: PRODUCT_KEYS.lists() },
+      await queryClient.cancelQueries({ queryKey: PRODUCT_KEYS.all });
+      const previousProducts =
+        queryClient.getQueryData<DashboardProduct[]>(PRODUCT_KEYS.all);
+      queryClient.setQueryData<DashboardProduct[]>(
+        PRODUCT_KEYS.all,
         (old) => old?.filter((p) => p.id !== product.id),
       );
 
-      return { previousLists };
+      return { previousProducts };
     },
     onError: (err: Error, _variables, context) => {
-      // Put each list back under its own key
-      context?.previousLists.forEach(([key, data]) => {
-        queryClient.setQueryData(key, data);
-      });
+      if (context?.previousProducts) {
+        queryClient.setQueryData(PRODUCT_KEYS.all, context.previousProducts);
+      }
       toast.error(err.message || "Failed to delete product");
     },
     onSuccess: (deletedId: number) => {

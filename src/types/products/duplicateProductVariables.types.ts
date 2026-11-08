@@ -2,5 +2,6 @@ import type { DashboardProduct } from "./dashboardProduct.types";
 
 export type DuplicateProductVariables = { 
     product: DashboardProduct; 
-    nextId: number 
+    nextId: number;
+    existingProducts: DashboardProduct[];
 };
