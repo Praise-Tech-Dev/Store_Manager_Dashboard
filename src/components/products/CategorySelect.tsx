@@ -1,18 +1,8 @@
 import { forwardRef } from "react";
-import type { SelectProps } from "@/types/shared/select/select.types";
 import type { ProductCategory } from "@/types/products/productCategory.types";
+import type { CategorySelectProps } from "@/types/products";
 import { Select } from "../shared/Select";
 import { CATEGORY_OPTIONS } from "@/constants/products/productCategoryOptions.constants";
-
-export interface CategorySelectProps extends Omit<
-  SelectProps,
-  "options" | "value" | "onChange"
-> {
-  value?: ProductCategory | "Category";
-  onChange?: (value: ProductCategory | "Category") => void;
-}
-
-
 
 export const CategorySelect = forwardRef<
   HTMLSelectElement,

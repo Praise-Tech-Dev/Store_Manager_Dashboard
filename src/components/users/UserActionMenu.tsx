@@ -1,16 +1,8 @@
 // import { useState } from "react";
 import { Edit2, MoreVertical, Trash2, UserCheck, UserX } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
-import type { DashboardUser } from "@/types/user.types";
+import type { UserActionMenuProps } from "@/types/users/userActionMenuProps.types";
 import { useAuth } from "@/hooks/auth/useAuth";
-
-interface UserActionMenuProps {
-  user: DashboardUser;
-  onEdit: (user: DashboardUser) => void;
-  onSuspend: (user: DashboardUser) => void;
-  onUnsuspend?: (user: DashboardUser) => void;
-  onDelete: (user: DashboardUser) => void;
-}
 
 export const UserActionMenu = ({
   user,

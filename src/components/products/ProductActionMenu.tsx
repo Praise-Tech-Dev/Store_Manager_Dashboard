@@ -1,12 +1,6 @@
 import {  Edit, Trash2 } from "lucide-react";
-import type { DashboardProduct } from "@/types/products";
+import type { ProductActionMenuProps } from "@/types/products";
 import Copy from "@/assets/icons/copy.svg?react"
-interface ProductActionMenuProps {
-  product: DashboardProduct;
-  onEdit?: (product: DashboardProduct) => void;
-  onDelete?: (product: DashboardProduct) => void;
-  onDuplicate?: (product: DashboardProduct) => void;
-}
 
 export const ProductActionMenu = ({
   product,
