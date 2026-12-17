@@ -48,6 +48,17 @@ MSW starts in [`src/main.tsx`](src/main.tsx) before the React application render
 | `pnpm test:run` | Run the Vitest suite once |
 | `pnpm test` | Run Vitest in watch mode |
 
+## Demo access
+
+The dashboard uses publicly available test credentials from the users endpoint of [Fake Store API](https://fakestoreapi.com/) for authentication.
+
+To explore the dashboard, use:
+
+- **Username:** `donero`
+- **Password:** `ewedon`
+
+These are shared API test credentials, not private application credentials.
+
 ## Application navigation
 
 Routes are declared in [`src/routes/AppRoutes.tsx`](src/routes/AppRoutes.tsx). Authentication pages are public; the statistics, users, products, and orders pages are nested under the protected application layout.
